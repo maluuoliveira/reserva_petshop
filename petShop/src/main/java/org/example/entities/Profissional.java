@@ -8,6 +8,7 @@ import org.example.interfaces.profissional.ContratoProfissional;
 import java.math.BigDecimal;
 
 public abstract class Profissional implements ContratoProfissional {
+    protected Long id;
     protected String nome;
     protected Cpf cpf;
     protected Integer idade;
@@ -27,6 +28,14 @@ public abstract class Profissional implements ContratoProfissional {
         this.idade = idade;
         this.cpf = cpf;
         this.formacao = formacao;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getTelefone() {

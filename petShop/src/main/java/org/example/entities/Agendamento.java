@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class Agendamento {
+    private Long id;
     private Pet pet;
     private Profissional profissional;
     private Recinto recinto;
@@ -21,6 +22,10 @@ public class Agendamento {
         this.profissional = profissional;
         this.pet = pet;
     }
+
+    public Long getId() { return id; }
+
+    public void setId(Long id) { this.id = id; }
 
     public Pet getPet() {
         return pet;

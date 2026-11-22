@@ -5,6 +5,7 @@ import org.example.enuns.TipoServico;
 import java.math.BigDecimal;
 
 public class Servico {
+    private Long id;
     private String nome;
     private String tempoMedio;
     private TipoServico tipo;
@@ -16,6 +17,10 @@ public class Servico {
         this.tipo = tipo;
         this.valor = valor;
     }
+
+    public Long getId() { return id; }
+
+    public void setId(Long id) { this.id = id; }
 
     public String getNome() {
         return nome;

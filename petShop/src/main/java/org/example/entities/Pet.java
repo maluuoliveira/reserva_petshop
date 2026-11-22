@@ -6,6 +6,7 @@ import org.example.enuns.TemperamentoPetEnum;
 
 public class  Pet {
 
+    private Long id;
     private String nome;
     private Integer idade;
     private TemperamentoPetEnum temperamento;
@@ -26,6 +27,10 @@ public class  Pet {
     }
 
     public Pet (){}
+
+    public Long getId() { return id; }
+
+    public void setId(Long id) { this.id = id; }
 
     public String getNome() {
         return nome;

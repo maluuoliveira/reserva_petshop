@@ -7,6 +7,7 @@ import org.example.enuns.Especie;
 import java.util.List;
 
 public class Tutor {
+    private Long id;
     private String nome;
     private Cpf cpf;
     private Email email;
@@ -14,6 +15,14 @@ public class Tutor {
     private List<Pet> pets;
 
     public Tutor() {}
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public Tutor(String nome, Cpf cpf, Email email, String telefone, List<Pet> pets) {
         this.nome = nome;
