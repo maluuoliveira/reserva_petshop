@@ -2,16 +2,30 @@ package org.example.entities;
 
 import org.example.auxiliares.Cpf;
 import org.example.auxiliares.Email;
-import org.example.enuns.Especie;
 
 import java.util.List;
+import jakarta.persistence.*;
+import org.example.persistence.CpfConverter;
+import org.example.persistence.EmailConverter;
 
+@Entity
+@Table(name = "tutores")
 public class Tutor {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
     private String nome;
+
+    @Convert(converter = CpfConverter.class)
     private Cpf cpf;
+
+    @Convert(converter = EmailConverter.class)
     private Email email;
     private String telefone;
+
+    @OneToMany(mappedBy = "tutor", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Pet> pets;
 
     public Tutor() {}

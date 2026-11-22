@@ -1,9 +1,18 @@
 package org.example.entities;
 
 import org.example.enuns.TipoRecinto;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "recintos")
 public class Recinto {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
+
+    @Enumerated(EnumType.STRING)
     private TipoRecinto tipo;
     private String status;
 
@@ -11,6 +20,8 @@ public class Recinto {
         this.tipo = tipo;
         this.status = status;
     }
+
+    public Recinto() {}
 
     public Long getId() { return id; }
 

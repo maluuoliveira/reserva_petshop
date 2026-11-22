@@ -6,15 +6,32 @@ import org.example.enuns.TipoProfissional;
 import org.example.interfaces.profissional.ContratoProfissional;
 
 import java.math.BigDecimal;
+import jakarta.persistence.*;
+import org.example.persistence.CpfConverter;
 
+@Entity
+@Table(name = "profissionais")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo_entidade")
 public abstract class Profissional implements ContratoProfissional {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     protected Long id;
     protected String nome;
+
+    @Convert(converter = CpfConverter.class)
     protected Cpf cpf;
+
     protected Integer idade;
     protected String telefone;
     protected BigDecimal salario;
+
+    @Enumerated(EnumType.STRING)
     protected TipoProfissional tipoProfissional;
+
+    @Enumerated(EnumType.STRING)
     protected Formacao formacao;
 
     public static final BigDecimal SALARIO_MINIMO = new BigDecimal("1613.00");
@@ -29,6 +46,8 @@ public abstract class Profissional implements ContratoProfissional {
         this.cpf = cpf;
         this.formacao = formacao;
     }
+
+    public Profissional() {}
 
     public Long getId() {
         return id;

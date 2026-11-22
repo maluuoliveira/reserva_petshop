@@ -3,16 +3,31 @@ package org.example.entities;
 import org.example.enuns.Especie;
 import org.example.enuns.PortePetEnum;
 import org.example.enuns.TemperamentoPetEnum;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "pets")
 public class  Pet {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
     private String nome;
     private Integer idade;
+
+    @Enumerated(EnumType.STRING)
     private TemperamentoPetEnum temperamento;
+
+    @Enumerated(EnumType.STRING)
     private PortePetEnum porte;
+
+    @Enumerated(EnumType.STRING)
     private Especie especie;
     private String descricaoEspecie;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tutor_id")
     private Tutor tutor;
 
     public Pet(String nome, Integer idade, TemperamentoPetEnum temperamento, PortePetEnum porte, Especie especie, String descricaoEspecie, Tutor tutor) {

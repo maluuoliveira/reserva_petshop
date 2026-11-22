@@ -3,16 +3,36 @@ package org.example.entities;
 import org.example.enuns.*;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "agendamentos")
 public class Agendamento {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pet_id", nullable = false)
     private Pet pet;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "profissional_id", nullable = false)
     private Profissional profissional;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recinto_id", nullable = false)
     private Recinto recinto;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "servico_id", nullable = false)
     private Servico servico;
     private LocalDateTime inicio;
     private LocalDateTime fim;
+
+    @Enumerated(EnumType.STRING)
     private StatusAgendamento status;
 
     public Agendamento(Servico servico, Recinto recinto, Profissional profissional, Pet pet) {
@@ -22,6 +42,8 @@ public class Agendamento {
         this.profissional = profissional;
         this.pet = pet;
     }
+
+    public Agendamento() {}
 
     public Long getId() { return id; }
 

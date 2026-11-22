@@ -7,11 +7,18 @@ import org.example.enuns.Formacao;
 import org.example.enuns.TipoProfissional;
 
 import java.math.BigDecimal;
+import jakarta.persistence.*;
 
+@Entity
+@DiscriminatorValue("VETERINARIO")
 public class Veterinario extends Profissional implements ContratoProfissionalFormadoInterface {
 
     private String crmv;
+
+    @Enumerated(EnumType.STRING)
     private Especializacao especializacao;
+
+    public Veterinario() { super(); }
 
     public Veterinario(String nome, TipoProfissional tipoProfissional, String telefone, BigDecimal salario,
                        Integer idade, Cpf cpf, Formacao formacao, String crmv, Especializacao especializacao) {

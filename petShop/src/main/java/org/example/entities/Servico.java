@@ -3,11 +3,20 @@ package org.example.entities;
 import org.example.enuns.TipoServico;
 
 import java.math.BigDecimal;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "servicos")
 public class Servico {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
     private String nome;
     private String tempoMedio;
+
+    @Enumerated(EnumType.STRING)
     private TipoServico tipo;
     private BigDecimal valor;
 
@@ -17,6 +26,8 @@ public class Servico {
         this.tipo = tipo;
         this.valor = valor;
     }
+
+    public Servico() {}
 
     public Long getId() { return id; }
 
