@@ -14,6 +14,8 @@ public class Servico {
     @Column(name = "id")
     private Long id;
     private String nome;
+
+    @Column(name = "tempo_medio")
     private String tempoMedio;
 
     @Enumerated(EnumType.STRING)

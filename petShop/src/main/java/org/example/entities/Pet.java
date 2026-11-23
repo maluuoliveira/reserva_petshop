@@ -24,6 +24,8 @@ public class  Pet {
 
     @Enumerated(EnumType.STRING)
     private Especie especie;
+
+    @Column(name = "descricao_especie")
     private String descricaoEspecie;
 
     @ManyToOne(fetch = FetchType.LAZY)

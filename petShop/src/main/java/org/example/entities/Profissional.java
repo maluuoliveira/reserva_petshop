@@ -28,6 +28,7 @@ public abstract class Profissional implements ContratoProfissional {
     protected String telefone;
     protected BigDecimal salario;
 
+    @Column(name = "tipo_profissional")
     @Enumerated(EnumType.STRING)
     protected TipoProfissional tipoProfissional;
 
