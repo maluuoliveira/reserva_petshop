@@ -3,9 +3,18 @@ package org.example.entities;
 import org.example.enuns.*;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.UUID;
 
 public class Agendamento {
+    private String id = UUID.randomUUID().toString();
+
+    public String getId() { return id; }
+
+    public void setId(String id) {
+        if (id == null || id.isBlank()) throw new IllegalArgumentException("ID é obrigatório");
+        this.id = id;
+    }
+
     private Pet pet;
     private Profissional profissional;
     private Recinto recinto;

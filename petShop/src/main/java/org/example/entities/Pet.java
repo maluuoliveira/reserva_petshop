@@ -4,7 +4,12 @@ import org.example.enuns.Especie;
 import org.example.enuns.PortePetEnum;
 import org.example.enuns.TemperamentoPetEnum;
 
+import java.util.UUID;
+
 public class  Pet {
+    private String id = UUID.randomUUID().toString();
+    public String getId() { return id; }
+    public void setId(String id) { if (id == null || id.isBlank()) throw new IllegalArgumentException("ID é obrigatório"); this.id = id; }
 
     private String nome;
     private Integer idade;

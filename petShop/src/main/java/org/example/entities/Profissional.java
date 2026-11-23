@@ -6,8 +6,18 @@ import org.example.enuns.TipoProfissional;
 import org.example.interfaces.profissional.ContratoProfissional;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public abstract class Profissional implements ContratoProfissional {
+    private String id = UUID.randomUUID().toString();
+
+    public String getId() { return id; }
+
+    public void setId(String id) {
+        if (id == null || id.isBlank()) throw new IllegalArgumentException("ID é obrigatório");
+        this.id = id;
+    }
+
     protected String nome;
     protected Cpf cpf;
     protected Integer idade;

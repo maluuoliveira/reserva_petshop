@@ -3,8 +3,18 @@ package org.example.entities;
 import org.example.enuns.TipoServico;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public class Servico {
+    private String id = UUID.randomUUID().toString();
+
+    public String getId() { return id; }
+
+    public void setId(String id) {
+        if (id == null || id.isBlank()) throw new IllegalArgumentException("ID é obrigatório");
+        this.id = id;
+    }
+
     private String nome;
     private String tempoMedio;
     private TipoServico tipo;

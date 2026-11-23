@@ -7,8 +7,12 @@ import org.example.enuns.Formacao;
 import org.example.enuns.TipoProfissional;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public class Veterinario extends Profissional implements ContratoProfissionalFormadoInterface {
+    private String id = UUID.randomUUID().toString();
+    public String getId() { return id; }
+    public void setId(String id) { if (id == null || id.isBlank()) throw new IllegalArgumentException("ID é obrigatório"); this.id = id; }
 
     private String crmv;
     private Especializacao especializacao;
