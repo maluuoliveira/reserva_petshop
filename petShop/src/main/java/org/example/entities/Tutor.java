@@ -58,6 +58,10 @@ public class Tutor {
         this.email = new Email(email);
     }
 
+    public void setEmail(Email email) {
+        this.email = email;
+    }
+
     public String getTelefone() {
         return telefone;
     }

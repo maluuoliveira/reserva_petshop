@@ -8,7 +8,9 @@ import java.util.UUID;
 public class Agendamento {
     private String id = UUID.randomUUID().toString();
 
-    public String getId() { return id; }
+    public String getId() {
+        return id;
+    }
 
     public void setId(String id) {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("ID é obrigatório");
@@ -29,6 +31,22 @@ public class Agendamento {
         this.recinto = recinto;
         this.profissional = profissional;
         this.pet = pet;
+    }
+
+    public static Agendamento restaurar(String id, Servico servico, Recinto recinto,
+                                        Profissional profissional, Pet pet,
+                                        LocalDateTime inicio, LocalDateTime fim,
+                                        StatusAgendamento status) {
+        if (id == null || id.isBlank()) throw new IllegalArgumentException("ID do agendamento é obrigatório");
+        if (inicio != null && fim != null && fim.isBefore(inicio)) {
+            throw new IllegalArgumentException("O fim do agendamento não pode ser anterior ao início");
+        }
+        Agendamento agendamento = new Agendamento(servico, recinto, profissional, pet);
+        agendamento.id = id;
+        agendamento.inicio = inicio;
+        agendamento.fim = fim;
+        agendamento.status = status;
+        return agendamento;
     }
 
     public Pet getPet() {
@@ -75,29 +93,29 @@ public class Agendamento {
         this.servico = servico;
     }
 
-    public void confirmarAgendamento (Agendamento agendamento){
+    public void confirmarAgendamento(Agendamento agendamento) {
         validaAgendamento(agendamento.getServico(), agendamento.getProfissional(), agendamento.getRecinto());
         this.status = StatusAgendamento.MARCADO;
         this.inicio = LocalDateTime.now();
     }
 
-    public void validaAgendamento (Servico servico, Profissional profissional, Recinto recinto){
+    public void validaAgendamento(Servico servico, Profissional profissional, Recinto recinto) {
 
-        switch (servico.getTipo()){
+        switch (servico.getTipo()) {
 
             case CIRURGIA -> validaServicoDeCirurgia(servico, profissional, recinto);
         }
 
     }
 
-    public void validaServicoDeCirurgia (Servico servico, Profissional profissional, Recinto recinto){
+    public void validaServicoDeCirurgia(Servico servico, Profissional profissional, Recinto recinto) {
 
-        if (servico.getTipo().equals(TipoServico.CIRURGIA)){
+        if (servico.getTipo().equals(TipoServico.CIRURGIA)) {
 
             if (!profissional.getFormacao().equals(Formacao.MEDICINA_VETERINARIA))
                 throw new IllegalArgumentException("O profissional selecionado não é um veterinário");
 
-            if (profissional instanceof Veterinario veterinario){
+            if (profissional instanceof Veterinario veterinario) {
 
                 if (!veterinario.getEspecializacao().equals(Especializacao.CIRURGIAO))
                     throw new IllegalArgumentException("O veterinário selecionado não é um cirurgião");

@@ -54,4 +54,8 @@ public class Servico {
     public void setValor(BigDecimal valor) {
         this.valor = valor;
     }
+
+    public BigDecimal getValor() {
+        return valor;
+    }
 }
