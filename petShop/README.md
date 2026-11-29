@@ -33,7 +33,7 @@ java -cp target/classes org.example.Main
 
 Use o menu numerado para cadastrar profissionais, tutores, pets, serviços e
 recintos; criar, iniciar, finalizar ou cancelar agendamentos; consultar e
-filtrar reservas; calcular preços; alterar status de recinto; e gerar relatório.
+filtrar reservas; alterar status de recinto; e gerar relatório.
 Para sair, selecione `0`.
 
 ### Fluxo básico
@@ -66,8 +66,7 @@ veterinários têm entidade concreta suportada pela persistência JSON.
   `MARCADO -> CANCELADO`; transições inválidas são rejeitadas.
 - O cancelamento pode seguir uma política que permite cancelar antes do início
   ou uma política que exige 24 horas de antecedência.
-- O cálculo de preço pode usar o valor fixo cadastrado ou o valor proporcional
-  à duração. Ambos usam `BigDecimal`.
+- Os valores dos serviços são armazenados em `BigDecimal`.
 
 ## Persistência
 

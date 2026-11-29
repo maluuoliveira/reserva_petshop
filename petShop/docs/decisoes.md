@@ -23,8 +23,8 @@ seu tipo concreto. Agendamentos persistem IDs das relações e os extremos do pe
 
 `PoliticaCancelamento` permite substituir a regra de cancelamento sem espalhar
 condicionais: há uma política que permite cancelar antes do início e outra que
-exige 24 horas de antecedência. `CalculadoraPreco` oferece preço fixo e preço
-proporcional à duração. Ambos usam `BigDecimal`.
+exige 24 horas de antecedência. Os valores monetários dos serviços são mantidos
+em `BigDecimal`; o sistema ainda não define políticas alternativas de cálculo.
 
 ## Alternativas descartadas
 

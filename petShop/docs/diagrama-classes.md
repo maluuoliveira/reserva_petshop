@@ -21,12 +21,6 @@ classDiagram
     }
     class CancelarAntesDoInicio
     class CancelarComAntecedencia
-    class CalculadoraPreco {
-      <<interface>>
-      calcular(Servico, Periodo) BigDecimal
-    }
-    class PrecoFixo
-    class PrecoPorHora
     class Repositorio~T,ID~ {
       <<interface>>
     }
@@ -44,8 +38,6 @@ classDiagram
     Agendamento *-- Periodo
     PoliticaCancelamento <|.. CancelarAntesDoInicio
     PoliticaCancelamento <|.. CancelarComAntecedencia
-    CalculadoraPreco <|.. PrecoFixo
-    CalculadoraPreco <|.. PrecoPorHora
     Repositorio <|.. JsonRepository
     JsonRepository <|-- AgendamentoRepository
 ```
