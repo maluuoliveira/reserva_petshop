@@ -1,8 +1,8 @@
 # Plataforma de Reservas para Pet Shop
 
 Projeto acadêmico em Java para gerenciar profissionais, tutores, pets, serviços,
-recintos e agendamentos. O projeto adota a variante **Serviços e atendimentos**.
-Os dados são persistidos em arquivos JSON na pasta `data/`.
+recintos e agendamentos. Os dados são persistidos em arquivos JSON na pasta
+`data/`.
 
 ## Equipe
 
@@ -25,8 +25,8 @@ Abra um terminal na pasta `petShop` e compile o projeto:
 ./mvnw clean compile
 ```
 
-Inicie a aplicação interativa pelo Maven, que inclui as dependências do projeto
-no classpath:
+Inicie a aplicação interativa pelo Maven, que inclui as dependências (como
+Jackson) no classpath:
 
 ```bash
 ./mvnw exec:java
