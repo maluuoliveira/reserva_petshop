@@ -11,6 +11,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.List;
+import org.example.auxiliares.Periodo;
+import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -34,9 +36,20 @@ class AgendamentoRepositoryTest {
         Recinto recinto=new Recinto(TipoRecinto.CIRURGIA,StatusRecinto.DISPONIVEL);
         Servico servico=new Servico("Cirurgia","1h",TipoServico.CIRURGIA,new BigDecimal("150.00"));
         tutores.salvar(tutor); pets.salvar(pet); profissionais.salvar(profissional); recintos.salvar(recinto); servicos.salvar(servico);
-        Agendamento agendamento=new Agendamento(servico,recinto,profissional,pet);
-        agendamento.confirmarAgendamento(agendamento);
-        new AgendamentoRepository(agendaFile,pets,profissionais,recintos,servicos).salvar(agendamento);
+        LocalDateTime inicio = LocalDateTime.now().plusDays(2);
+        Agendamento agendamento=new Agendamento(servico,recinto,profissional,pet,new Periodo(inicio,inicio.plusHours(1)));
+        agendamento.confirmarAgendamento();
+        AgendamentoRepository agendas = new AgendamentoRepository(agendaFile,pets,profissionais,recintos,servicos);
+        agendas.salvarValidandoConflitos(agendamento);
+        Agendamento sobreposto = new Agendamento(servico, recinto, profissional, pet,
+                new Periodo(inicio.plusMinutes(30), inicio.plusHours(2)));
+        sobreposto.confirmarAgendamento();
+        assertThrows(IllegalStateException.class, () -> agendas.salvarValidandoConflitos(sobreposto));
+        Agendamento adjacente = new Agendamento(servico, recinto, profissional, pet,
+                new Periodo(inicio.plusHours(1), inicio.plusHours(2)));
+        adjacente.confirmarAgendamento();
+        agendas.salvarValidandoConflitos(adjacente);
+        assertEquals(2, agendas.buscarPorPeriodo(inicio, inicio.plusHours(3)).size());
 
         // Instâncias novas simulam o encerramento e uma nova execução da aplicação.
         TutorRepository tutoresNovos=new TutorRepository(tutorFile);
@@ -49,6 +62,7 @@ class AgendamentoRepositoryTest {
 
         assertEquals(agendamento.getId(),restaurado.getId());
         assertEquals(StatusAgendamento.MARCADO,restaurado.getStatus());
+        assertEquals(agendamento.getPeriodo(), restaurado.getPeriodo());
         assertEquals(pet.getId(),restaurado.getPet().getId());
         assertEquals(profissional.getId(),restaurado.getProfissional().getId());
         assertEquals(recinto.getId(),restaurado.getRecinto().getId());

@@ -13,6 +13,10 @@ import org.example.auxiliares.Cpf;
 import org.example.auxiliares.Email;
 import org.example.enuns.StatusRecinto;
 import java.util.List;
+import java.time.LocalDateTime;
+import org.example.auxiliares.Periodo;
+import org.example.estrategias.CancelarAntesDoInicio;
+import org.example.estrategias.CancelarComAntecedencia;
 
 public class AgendamentoTest {
 
@@ -28,9 +32,9 @@ public class AgendamentoTest {
                 servicoCirurgia,
                 recintoCirurgia,
                 profissionalCirurgia,
-                outroAnimal
+                outroAnimal, periodo()
         );
-        agendamentoCirurgia.confirmarAgendamento(agendamentoCirurgia);
+        agendamentoCirurgia.confirmarAgendamento();
     }
 
     @Test
@@ -39,7 +43,7 @@ public class AgendamentoTest {
                 servicoCirurgia,
                 recintoCirurgia,
                 clinicoGeral,
-                outroAnimal
+                outroAnimal, periodo()
         ));
 
         assertEquals("O veterinário selecionado não é um cirurgião", exception.getMessage());
@@ -53,16 +57,17 @@ public class AgendamentoTest {
         Recinto recinto = new Recinto(TipoRecinto.CONSULTORIO);
         Agendamento agendamento = new Agendamento(
                 new Servico("Consulta", "30 min", TipoServico.CONSULTA, new java.math.BigDecimal("50")),
-                recinto, profissionalCirurgia, petReativo);
+                recinto, profissionalCirurgia, petReativo, periodo());
 
-        agendamento.confirmarAgendamento(agendamento);
+        agendamento.confirmarAgendamento();
         assertEquals(StatusRecinto.OCUPADO, recinto.getStatus());
         assertThrows(IllegalStateException.class, () -> new Agendamento(
                 new Servico("Consulta", "30 min", TipoServico.CONSULTA, new java.math.BigDecimal("50")),
-                recinto, profissionalCirurgia, outroAnimal).confirmarAgendamento(
+                recinto, profissionalCirurgia, outroAnimal, periodo()).confirmarAgendamento(
                 new Agendamento(new Servico("Consulta", "30 min", TipoServico.CONSULTA, new java.math.BigDecimal("50")),
-                        recinto, profissionalCirurgia, outroAnimal)));
+                        recinto, profissionalCirurgia, outroAnimal, periodo())));
 
+        agendamento.iniciar();
         agendamento.finalizarAgendamento();
         assertEquals(StatusAgendamento.FINALIZADO, agendamento.getStatus());
         assertNotNull(agendamento.getFim());
@@ -74,8 +79,39 @@ public class AgendamentoTest {
         Recinto recinto = new Recinto(TipoRecinto.CONSULTORIO);
         Agendamento agendamento = new Agendamento(
                 new Servico("Consulta", "30 min", TipoServico.CONSULTA, new java.math.BigDecimal("50")),
-                recinto, profissionalCirurgia, outroAnimal);
-        agendamento.confirmarAgendamento(agendamento);
+                recinto, profissionalCirurgia, outroAnimal, periodo());
+        agendamento.confirmarAgendamento();
         assertEquals(StatusRecinto.DISPONIVEL, recinto.getStatus());
+    }
+
+    private static Periodo periodo() {
+        LocalDateTime inicio = LocalDateTime.now().plusDays(2);
+        return new Periodo(inicio, inicio.plusHours(1));
+    }
+
+    @Test
+    void transicoesEPoliticasDeCancelamentoSaoAplicadas() {
+        LocalDateTime inicioCurto = LocalDateTime.now().plusHours(12);
+        Agendamento a = new Agendamento(new Servico("Consulta", "30 min", TipoServico.CONSULTA,
+                new java.math.BigDecimal("50")), new Recinto(TipoRecinto.CONSULTORIO),
+                profissionalCirurgia, outroAnimal, new Periodo(inicioCurto, inicioCurto.plusHours(1)));
+        a.confirmarAgendamento();
+        assertThrows(IllegalStateException.class, a::finalizarAgendamento);
+        assertFalse(new CancelarComAntecedencia().permiteCancelar(a));
+        assertTrue(new CancelarAntesDoInicio().permiteCancelar(a));
+        a.cancelar(new CancelarAntesDoInicio());
+        assertEquals(StatusAgendamento.CANCELADO, a.getStatus());
+        assertThrows(IllegalStateException.class, a::iniciar);
+    }
+
+    @Test
+    void politicaDeAntecedenciaPermiteCancelamentoComMaisDe24Horas() {
+        LocalDateTime inicio = LocalDateTime.now().plusDays(2);
+        Agendamento a = new Agendamento(new Servico("Consulta", "30 min", TipoServico.CONSULTA,
+                new java.math.BigDecimal("50")), new Recinto(TipoRecinto.CONSULTORIO),
+                profissionalCirurgia, outroAnimal, new Periodo(inicio, inicio.plusHours(1)));
+        a.confirmarAgendamento();
+        a.cancelar(new CancelarComAntecedencia());
+        assertEquals(StatusAgendamento.CANCELADO, a.getStatus());
     }
 }

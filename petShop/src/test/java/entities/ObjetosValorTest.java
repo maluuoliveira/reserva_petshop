@@ -12,7 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class ObjetosValorTest {
     @Test
     void cpfAceitaDigitosVerificadoresValidosERejeitaInvalidos() {
-        assertEquals("52998224725", new Cpf("529.982.247-25").valor());
+        Cpf cpf = new Cpf("529.982.247-25");
+        assertEquals("52998224725", cpf.valor());
+        assertEquals(cpf, new Cpf("52998224725"));
+        assertEquals(cpf.hashCode(), new Cpf("52998224725").hashCode());
         assertThrows(IllegalArgumentException.class, () -> new Cpf("52998224724"));
         assertThrows(IllegalArgumentException.class, () -> new Cpf(null));
     }
