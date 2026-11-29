@@ -25,10 +25,11 @@ Abra um terminal na pasta `petShop` e compile o projeto:
 ./mvnw clean compile
 ```
 
-Inicie a aplicação interativa:
+Inicie a aplicação interativa pelo Maven, que inclui as dependências (como
+Jackson) no classpath:
 
 ```bash
-java -cp target/classes org.example.Main
+./mvnw exec:java
 ```
 
 Use o menu numerado para cadastrar profissionais, tutores, pets, serviços e
@@ -87,7 +88,7 @@ No Windows, use `mvnw.cmd` no lugar de `./mvnw`:
 
 ```powershell
 .\mvnw.cmd clean compile
-java -cp target\classes org.example.Main
+.\mvnw.cmd exec:java
 .\mvnw.cmd test
 ```
 
