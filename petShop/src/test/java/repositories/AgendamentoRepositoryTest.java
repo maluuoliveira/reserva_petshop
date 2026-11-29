@@ -31,7 +31,7 @@ class AgendamentoRepositoryTest {
         Pet pet=new Pet("Rex",3,TemperamentoPetEnum.CALMO,PortePetEnum.M,Especie.CACHORRO,null,tutor);
         Profissional profissional=new Veterinario("Dra",TipoProfissional.VETERINARIO,"11988888888",new BigDecimal("3000"),30,
                 new Cpf("98765432100"),Formacao.MEDICINA_VETERINARIA,"CRMV-1",Especializacao.CIRURGIAO);
-        Recinto recinto=new Recinto(TipoRecinto.CIRURGIA,"LIVRE");
+        Recinto recinto=new Recinto(TipoRecinto.CIRURGIA,StatusRecinto.DISPONIVEL);
         Servico servico=new Servico("Cirurgia","1h",TipoServico.CIRURGIA,new BigDecimal("150.00"));
         tutores.salvar(tutor); pets.salvar(pet); profissionais.salvar(profissional); recintos.salvar(recinto); servicos.salvar(servico);
         Agendamento agendamento=new Agendamento(servico,recinto,profissional,pet);

@@ -1,5 +1,6 @@
 package org.example.entities;
 
+import org.example.enuns.StatusRecinto;
 import org.example.enuns.TipoRecinto;
 
 import java.util.UUID;
@@ -15,13 +16,18 @@ public class Recinto {
     }
 
     private TipoRecinto tipo;
-    private String status;
+    private StatusRecinto status;
 
-    public Recinto(TipoRecinto tipo, String status) {
+    public Recinto(TipoRecinto tipo) {
+        setTipo(tipo);
+        this.status = StatusRecinto.DISPONIVEL;
+    }
+
+    public Recinto(TipoRecinto tipo, StatusRecinto status) {
         setTipo(tipo); setStatus(status);
     }
 
-    public String getStatus() {
+    public StatusRecinto getStatus() {
         return status;
     }
 
@@ -32,5 +38,5 @@ public class Recinto {
     public void setTipo(TipoRecinto tipo) {
         if (tipo == null) throw new IllegalArgumentException("Tipo de recinto é obrigatório"); this.tipo = tipo;
     }
-    public void setStatus(String status) { if (status == null || status.isBlank()) throw new IllegalArgumentException("Status do recinto é obrigatório"); this.status = status.trim(); }
+    public void setStatus(StatusRecinto status) { if (status == null) throw new IllegalArgumentException("Status do recinto é obrigatório"); this.status = status; }
 }

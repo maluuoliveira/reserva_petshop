@@ -23,7 +23,7 @@ public class Main {
         boolean executando = true;
         while (executando) {
             System.out.println("\n=== PET SHOP ===");
-            System.out.println("1 - Cadastrar profissional\n2 - Cadastrar tutor\n3 - Cadastrar pet\n4 - Cadastrar serviço\n5 - Cadastrar recinto\n6 - Criar agendamento\n7 - Consultar/listar cadastros\n0 - Sair");
+            System.out.println("1 - Cadastrar profissional\n2 - Cadastrar tutor\n3 - Cadastrar pet\n4 - Cadastrar serviço\n5 - Cadastrar recinto\n6 - Criar agendamento\n7 - Consultar/listar cadastros\n8 - Finalizar agendamento\n0 - Sair");
             int opcao = inteiro("Selecione um serviço: ");
             try {
                 switch (opcao) {
@@ -34,6 +34,7 @@ public class Main {
                     case 5 -> cadastrarRecinto();
                     case 6 -> criarAgendamento();
                     case 7 -> consultarCadastros();
+                    case 8 -> finalizarAgendamento();
                     case 0 -> executando = false;
                     default -> System.out.println("Opção inválida.");
                 }
@@ -73,6 +74,7 @@ public class Main {
     private static void cadastrarPet() {
         List<Tutor> tutores = TUTORES.listar();
         if (tutores.isEmpty()) { System.out.println("Cadastre um tutor antes do pet."); return; }
+        System.out.println("Selecione o Tutor:");
         Tutor tutor = selecionarRegistro(tutores, t -> t.getId() + " | " + t.getNome());
         String nome = texto("Nome do pet: ");
         Integer idade = inteiro("Idade: ");
@@ -93,25 +95,44 @@ public class Main {
     }
 
     private static void cadastrarRecinto() {
-        Recinto recinto = new Recinto(escolher(TipoRecinto.values(), "Tipo de recinto"), texto("Status (ex.: disponível): "));
+        Recinto recinto = new Recinto(escolher(TipoRecinto.values(), "Tipo de recinto"));
         RECINTOS.salvar(recinto);
         System.out.println("Recinto salvo. ID: " + recinto.getId());
     }
 
     private static void criarAgendamento() {
-        List<Pet> pets = PETS.listar(); List<Profissional> profissionais = PROFISSIONAIS.listar();
-        List<Servico> servicos = SERVICOS.listar(); List<Recinto> recintos = RECINTOS.listar();
+        List<Pet> pets = PETS.listar();
+        List<Profissional> profissionais = PROFISSIONAIS.listar();
+        List<Servico> servicos = SERVICOS.listar();
+        List<Recinto> recintos = RECINTOS.listar();
         if (pets.isEmpty() || profissionais.isEmpty() || servicos.isEmpty() || recintos.isEmpty()) {
             System.out.println("Cadastre ao menos um pet, profissional, serviço e recinto antes de agendar."); return;
         }
+        System.out.println("Selecione o pet:");
         Pet pet = selecionarRegistro(pets, p -> p.getId() + " | " + p.getNome());
+        System.out.println("Selecione o profissional:");
         Profissional profissional = selecionarRegistro(profissionais, p -> p.getId() + " | " + p.getNome());
+        System.out.println("Selecione o serviço:");
         Servico servico = selecionarRegistro(servicos, s -> s.getId() + " | " + s.getNome() + " (" + s.getTipo() + ")");
+        System.out.println("Selecione o recinto:");
         Recinto recinto = selecionarRegistro(recintos, r -> r.getId() + " | " + r.getTipo() + " | " + r.getStatus());
         Agendamento agendamento = new Agendamento(servico, recinto, profissional, pet);
         agendamento.confirmarAgendamento(agendamento);
         AGENDAMENTOS.salvar(agendamento);
+        if (recinto.getStatus() == StatusRecinto.OCUPADO) RECINTOS.atualizar(recinto);
         System.out.println("Agendamento marcado. ID: " + agendamento.getId());
+    }
+
+    private static void finalizarAgendamento() {
+        List<Agendamento> ativos = AGENDAMENTOS.buscarPorStatus(StatusAgendamento.MARCADO);
+        if (ativos.isEmpty()) { System.out.println("Não há agendamentos marcados."); return; }
+        Agendamento agendamento = selecionarRegistro(ativos,
+                a -> a.getId() + " | " + a.getPet().getNome() + " | " + a.getServico().getNome());
+        agendamento.finalizarAgendamento();
+        AGENDAMENTOS.atualizar(agendamento);
+        if (agendamento.getPet().getTemperamento() == TemperamentoPetEnum.REATIVO)
+            RECINTOS.atualizar(agendamento.getRecinto());
+        System.out.println("Agendamento finalizado.");
     }
 
     private static void consultarCadastros() {

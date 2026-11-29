@@ -97,18 +97,35 @@ public class Agendamento {
     public void confirmarAgendamento(Agendamento agendamento) {
         exige(agendamento, "Agendamento");
         validaAgendamento(agendamento.getServico(), agendamento.getProfissional(), agendamento.getRecinto());
+        validaRecintoDisponivel(agendamento);
         this.status = StatusAgendamento.MARCADO;
         this.inicio = LocalDateTime.now();
+        if (agendamento.getPet().getTemperamento() == TemperamentoPetEnum.REATIVO)
+            agendamento.getRecinto().setStatus(StatusRecinto.OCUPADO);
+    }
+
+    public void finalizarAgendamento() {
+        if (status != StatusAgendamento.MARCADO)
+            throw new IllegalStateException("Somente agendamentos marcados podem ser finalizados");
+        this.fim = LocalDateTime.now();
+        this.status = StatusAgendamento.FINALIZADO;
+        if (pet.getTemperamento() == TemperamentoPetEnum.REATIVO
+                && recinto.getStatus() == StatusRecinto.OCUPADO) {
+            recinto.setStatus(StatusRecinto.DISPONIVEL);
+        }
     }
 
     public void validaAgendamento(Servico servico, Profissional profissional, Recinto recinto) {
         exige(servico, "Serviço"); exige(profissional, "Profissional"); exige(recinto, "Recinto");
         exige(servico.getTipo(), "Tipo do serviço");
         switch (servico.getTipo()) {
-
             case CIRURGIA -> validaServicoDeCirurgia(servico, profissional, recinto);
         }
+    }
 
+    public void validaRecintoDisponivel(Agendamento agendamento) {
+        if (agendamento.getRecinto().getStatus() != StatusRecinto.DISPONIVEL)
+            throw new IllegalStateException("O recinto não está disponível para agendamento");
     }
 
     public void validaServicoDeCirurgia(Servico servico, Profissional profissional, Recinto recinto) {
