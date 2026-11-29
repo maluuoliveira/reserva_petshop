@@ -25,10 +25,11 @@ Abra um terminal na pasta `petShop` e compile o projeto:
 ./mvnw clean compile
 ```
 
-Inicie a aplicação interativa:
+Inicie a aplicação interativa pelo Maven, que inclui as dependências do projeto
+no classpath:
 
 ```bash
-java -cp target/classes org.example.Main
+./mvnw exec:java
 ```
 
 Use o menu numerado para cadastrar profissionais, tutores, pets, serviços e
@@ -67,6 +68,15 @@ veterinários têm entidade concreta suportada pela persistência JSON.
 - O cancelamento pode seguir uma política que permite cancelar antes do início
   ou uma política que exige 24 horas de antecedência.
 - Os valores dos serviços são armazenados em `BigDecimal`.
+
+### Preço e custo
+
+O sistema registra um valor fixo para cada serviço. A equipe não identificou uma
+segunda forma de cálculo que represente uma regra real do pet shop; adicionar, por
+exemplo, uma cobrança por hora seria artificial para o modelo atual. Por isso,
+não foi criada uma segunda política de preço. Esse requisito do enunciado fica
+registrado como não implementado e deve ser apresentado ao professor para validar
+se a justificativa é aceita para a variante escolhida.
 
 ## Persistência
 
@@ -108,7 +118,7 @@ No Windows, use `mvnw.cmd` no lugar de `./mvnw`:
 
 ```powershell
 .\mvnw.cmd clean compile
-java -cp target\classes org.example.Main
+.\mvnw.cmd exec:java
 .\mvnw.cmd test
 ```
 
