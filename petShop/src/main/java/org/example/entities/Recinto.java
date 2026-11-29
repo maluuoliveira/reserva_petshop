@@ -18,8 +18,7 @@ public class Recinto {
     private String status;
 
     public Recinto(TipoRecinto tipo, String status) {
-        this.tipo = tipo;
-        this.status = status;
+        setTipo(tipo); setStatus(status);
     }
 
     public String getStatus() {
@@ -31,6 +30,7 @@ public class Recinto {
     }
 
     public void setTipo(TipoRecinto tipo) {
-        this.tipo = tipo;
+        if (tipo == null) throw new IllegalArgumentException("Tipo de recinto é obrigatório"); this.tipo = tipo;
     }
+    public void setStatus(String status) { if (status == null || status.isBlank()) throw new IllegalArgumentException("Status do recinto é obrigatório"); this.status = status.trim(); }
 }

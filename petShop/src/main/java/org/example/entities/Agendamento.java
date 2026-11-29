@@ -26,6 +26,7 @@ public class Agendamento {
     private StatusAgendamento status;
 
     public Agendamento(Servico servico, Recinto recinto, Profissional profissional, Pet pet) {
+        exige(servico, "Serviço"); exige(recinto, "Recinto"); exige(profissional, "Profissional"); exige(pet, "Pet");
         validaAgendamento(servico, profissional, recinto);
         this.servico = servico;
         this.recinto = recinto;
@@ -78,29 +79,31 @@ public class Agendamento {
     }
 
     public void setPet(Pet pet) {
-        this.pet = pet;
+        this.pet = exige(pet, "Pet");
     }
 
     public void setProfissionais(Profissional profissional) {
-        this.profissional = profissional;
+        this.profissional = exige(profissional, "Profissional");
     }
 
     public void setRecinto(Recinto recinto) {
-        this.recinto = recinto;
+        this.recinto = exige(recinto, "Recinto");
     }
 
     public void setServicos(Servico servico) {
-        this.servico = servico;
+        this.servico = exige(servico, "Serviço");
     }
 
     public void confirmarAgendamento(Agendamento agendamento) {
+        exige(agendamento, "Agendamento");
         validaAgendamento(agendamento.getServico(), agendamento.getProfissional(), agendamento.getRecinto());
         this.status = StatusAgendamento.MARCADO;
         this.inicio = LocalDateTime.now();
     }
 
     public void validaAgendamento(Servico servico, Profissional profissional, Recinto recinto) {
-
+        exige(servico, "Serviço"); exige(profissional, "Profissional"); exige(recinto, "Recinto");
+        exige(servico.getTipo(), "Tipo do serviço");
         switch (servico.getTipo()) {
 
             case CIRURGIA -> validaServicoDeCirurgia(servico, profissional, recinto);
@@ -112,17 +115,22 @@ public class Agendamento {
 
         if (servico.getTipo().equals(TipoServico.CIRURGIA)) {
 
-            if (!profissional.getFormacao().equals(Formacao.MEDICINA_VETERINARIA))
+            if (profissional.getFormacao() != Formacao.MEDICINA_VETERINARIA)
                 throw new IllegalArgumentException("O profissional selecionado não é um veterinário");
 
             if (profissional instanceof Veterinario veterinario) {
 
-                if (!veterinario.getEspecializacao().equals(Especializacao.CIRURGIAO))
+                if (veterinario.getEspecializacao() != Especializacao.CIRURGIAO)
                     throw new IllegalArgumentException("O veterinário selecionado não é um cirurgião");
 
             }
 
         }
 
+    }
+
+    private static <T> T exige(T valor, String campo) {
+        if (valor == null) throw new IllegalArgumentException(campo + " é obrigatório");
+        return valor;
     }
 }

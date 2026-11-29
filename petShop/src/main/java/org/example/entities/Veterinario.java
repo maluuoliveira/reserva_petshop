@@ -20,9 +20,11 @@ public class Veterinario extends Profissional implements ContratoProfissionalFor
     public Veterinario(String nome, TipoProfissional tipoProfissional, String telefone, BigDecimal salario,
                        Integer idade, Cpf cpf, Formacao formacao, String crmv, Especializacao especializacao) {
         super(nome, tipoProfissional, telefone, salario, idade, cpf, validaFormacaoCirurgiao(formacao));
+        if (tipoProfissional != TipoProfissional.VETERINARIO) throw new IllegalArgumentException("Tipo deve ser VETERINARIO");
         verificaCrmvInvalido(crmv);
         this.crmv = crmv;
         this.especializacao = especializacao;
+        if (especializacao == null) throw new IllegalArgumentException("Especialização é obrigatória");
     }
 
     @Override
@@ -60,6 +62,7 @@ public class Veterinario extends Profissional implements ContratoProfissionalFor
     }
 
     public void setEspecializacao(Especializacao especializacao) {
+        if (especializacao == null) throw new IllegalArgumentException("Especialização é obrigatória");
         this.especializacao = especializacao;
     }
 }

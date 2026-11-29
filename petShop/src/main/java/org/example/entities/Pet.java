@@ -20,14 +20,10 @@ public class  Pet {
     private Tutor tutor;
 
     public Pet(String nome, Integer idade, TemperamentoPetEnum temperamento, PortePetEnum porte, Especie especie, String descricaoEspecie, Tutor tutor) {
-        this.nome = nome;
-        this.idade = idade;
-        this.temperamento = temperamento;
-        this.porte = porte;
-        this.especie = especie;
+        setNome(nome); setIdade(idade); setTemperamento(temperamento); setPorte(porte); setEspecie(especie);
         validaEspecie(especie, descricaoEspecie);
         this.descricaoEspecie = descricaoEspecie;
-        this.tutor = tutor;
+        setTutor(tutor);
     }
 
     public Pet (){}
@@ -55,32 +51,36 @@ public class  Pet {
     public Tutor getTutor() { return tutor;}
 
     public void setIdade(Integer idade) {
+        if (idade == null || idade < 0) throw new IllegalArgumentException("Idade do pet deve ser zero ou maior");
         this.idade = idade;
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+        this.nome = obrigatorio(nome, "Nome do pet");
     }
 
     public void setTemperamento(TemperamentoPetEnum temperamento) {
-        this.temperamento = temperamento;
+        this.temperamento = obrigatorio(temperamento, "Temperamento");
     }
 
     public void setPorte(PortePetEnum porte) {
-        this.porte = porte;
+        this.porte = obrigatorio(porte, "Porte");
     }
 
-    public void setEspecie( Especie especie) {this.especie = especie;}
+    public void setEspecie(Especie especie) { this.especie = obrigatorio(especie, "Espécie"); validaEspecie(especie, descricaoEspecie); }
 
-    public void setDescricaoEspecie( String descricaoEspecie) {this.descricaoEspecie = descricaoEspecie;}
+    public void setDescricaoEspecie(String descricaoEspecie) { validaEspecie(especie, descricaoEspecie); this.descricaoEspecie = descricaoEspecie; }
 
-    public void setTutor(Tutor tutor) {this.tutor = tutor;}
+    public void setTutor(Tutor tutor) {this.tutor = obrigatorio(tutor, "Tutor");}
 
     private void validaEspecie(Especie especie, String descricaoEspecie ){
+        if (especie == null) throw new IllegalArgumentException("Espécie é obrigatória");
         if(especie.equals(Especie.OUTRO)){
             if(descricaoEspecie == null || descricaoEspecie.isBlank()) {
                 throw new IllegalArgumentException("É necessário adicionar a descrição da especie");
             }
         }
     }
+    private static <T> T obrigatorio(T valor, String campo) { if (valor == null) throw new IllegalArgumentException(campo + " é obrigatório"); return valor; }
+    private static String obrigatorio(String valor, String campo) { if (valor == null || valor.isBlank()) throw new IllegalArgumentException(campo + " é obrigatório"); return valor.trim(); }
 }

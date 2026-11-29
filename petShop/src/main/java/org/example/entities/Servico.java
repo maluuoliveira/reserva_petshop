@@ -21,10 +21,7 @@ public class Servico {
     private BigDecimal valor;
 
     public Servico(String nome, String tempoMedio, TipoServico tipo, BigDecimal valor) {
-        this.nome = nome;
-        this.tempoMedio = tempoMedio;
-        this.tipo = tipo;
-        this.valor = valor;
+        setNome(nome); setTempoMedio(tempoMedio); setTipo(tipo); setValor(valor);
     }
 
     public String getNome() {
@@ -32,7 +29,7 @@ public class Servico {
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+        this.nome = obrigatorio(nome, "Nome do serviço");
     }
 
     public String getTempoMedio() {
@@ -40,7 +37,7 @@ public class Servico {
     }
 
     public void setTempoMedio(String tempoMedio) {
-        this.tempoMedio = tempoMedio;
+        this.tempoMedio = obrigatorio(tempoMedio, "Tempo médio");
     }
 
     public TipoServico getTipo() {
@@ -48,14 +45,15 @@ public class Servico {
     }
 
     public void setTipo(TipoServico tipo) {
-        this.tipo = tipo;
+        if (tipo == null) throw new IllegalArgumentException("Tipo de serviço é obrigatório"); this.tipo = tipo;
     }
 
     public void setValor(BigDecimal valor) {
-        this.valor = valor;
+        if (valor == null || valor.signum() < 0) throw new IllegalArgumentException("Valor deve ser zero ou maior"); this.valor = valor;
     }
 
     public BigDecimal getValor() {
         return valor;
     }
+    private static String obrigatorio(String valor, String campo) { if (valor == null || valor.isBlank()) throw new IllegalArgumentException(campo + " é obrigatório"); return valor.trim(); }
 }
