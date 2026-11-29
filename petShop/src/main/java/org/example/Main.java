@@ -143,8 +143,28 @@ public class Main {
             case 3 -> PROFISSIONAIS.listar().forEach(p -> System.out.println(p.getId() + " | " + p.getNome() + " | " + p.getTipoProfissional() + " | CPF " + (p.getCpf() == null ? "-" : p.getCpf().valor())));
             case 4 -> SERVICOS.listar().forEach(s -> System.out.println(s.getId() + " | " + s.getNome() + " | " + s.getTipo() + " | R$ " + s.getValor()));
             case 5 -> RECINTOS.listar().forEach(r -> System.out.println(r.getId() + " | " + r.getTipo() + " | " + r.getStatus()));
-            case 6 -> AGENDAMENTOS.listar().forEach(a -> System.out.println(a.getId() + " | " + a.getPet().getNome() + " | " + a.getServico().getNome() + " | " + a.getStatus()));
+            case 6 -> listarAgendamentos();
             default -> System.out.println("Opção inválida.");
+        }
+    }
+
+    private static void listarAgendamentos() {
+        List<Agendamento> agendamentos = AGENDAMENTOS.listar();
+        if (agendamentos.isEmpty()) {
+            System.out.println("Nenhum agendamento cadastrado.");
+            return;
+        }
+        for (Agendamento a : agendamentos) {
+            System.out.println("\n--- Agendamento ---");
+            System.out.println("ID: " + a.getId());
+            System.out.println("Status: " + a.getStatus());
+            System.out.println("Pet: " + a.getPet().getNome());
+            System.out.println("Tutor: " + (a.getPet().getTutor() == null ? "não informado" : a.getPet().getTutor().getNome()));
+            System.out.println("Serviço: " + a.getServico().getNome() + " (" + a.getServico().getTipo() + ")");
+            System.out.println("Profissional: " + a.getProfissional().getNome());
+            System.out.println("Recinto: " + a.getRecinto().getTipo() + " (" + a.getRecinto().getStatus() + ")");
+            System.out.println("Início: " + (a.getInicio() == null ? "não iniciado" : a.getInicio()));
+            System.out.println("Fim: " + (a.getFim() == null ? "em aberto" : a.getFim()));
         }
     }
 

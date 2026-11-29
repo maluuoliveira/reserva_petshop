@@ -27,10 +27,10 @@ class AgendamentoRepositoryTest {
         ProfissionalRepository profissionais=new ProfissionalRepository(profFile);
         RecintoRepository recintos=new RecintoRepository(recintoFile);
         ServicoRepository servicos=new ServicoRepository(servicoFile);
-        Tutor tutor=new Tutor("Ana",new Cpf("12345678901"),new Email("ana@example.com"),"11999999999", List.of());
+        Tutor tutor=new Tutor("Ana",new Cpf("12345678909"),new Email("ana@example.com"),"11999999999", List.of());
         Pet pet=new Pet("Rex",3,TemperamentoPetEnum.CALMO,PortePetEnum.M,Especie.CACHORRO,null,tutor);
         Profissional profissional=new Veterinario("Dra",TipoProfissional.VETERINARIO,"11988888888",new BigDecimal("3000"),30,
-                new Cpf("98765432100"),Formacao.MEDICINA_VETERINARIA,"CRMV-1",Especializacao.CIRURGIAO);
+                new Cpf("52998224725"),Formacao.MEDICINA_VETERINARIA,"CRMV-1",Especializacao.CIRURGIAO);
         Recinto recinto=new Recinto(TipoRecinto.CIRURGIA,StatusRecinto.DISPONIVEL);
         Servico servico=new Servico("Cirurgia","1h",TipoServico.CIRURGIA,new BigDecimal("150.00"));
         tutores.salvar(tutor); pets.salvar(pet); profissionais.salvar(profissional); recintos.salvar(recinto); servicos.salvar(servico);

@@ -20,8 +20,9 @@ public class  Pet {
     private Tutor tutor;
 
     public Pet(String nome, Integer idade, TemperamentoPetEnum temperamento, PortePetEnum porte, Especie especie, String descricaoEspecie, Tutor tutor) {
-        setNome(nome); setIdade(idade); setTemperamento(temperamento); setPorte(porte); setEspecie(especie);
+        setNome(nome); setIdade(idade); setTemperamento(temperamento); setPorte(porte);
         validaEspecie(especie, descricaoEspecie);
+        this.especie = especie;
         this.descricaoEspecie = descricaoEspecie;
         setTutor(tutor);
     }
