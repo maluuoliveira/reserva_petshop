@@ -9,6 +9,9 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Comparator;
+import java.util.stream.Collectors;
+import java.math.BigDecimal;
 
 public class AgendamentoRepository extends JsonRepository<Agendamento> {
     private final PetRepository pets;
@@ -53,7 +56,8 @@ public class AgendamentoRepository extends JsonRepository<Agendamento> {
         n.put("recintoId", a.getRecinto() == null ? null : a.getRecinto().getId());
         n.put("servicoId", a.getServico() == null ? null : a.getServico().getId());
         n.put("inicio", a.getInicio() == null ? null : a.getInicio().toString());
-        n.put("fim", a.getFim() == null ? null : a.getFim().toString());
+        n.put("fim", a.getPeriodo() == null ? null : a.getPeriodo().fim().toString());
+        n.put("fimRealizado", a.getFim() == null ? null : a.getFim().toString());
         n.put("status", a.getStatus() == null ? null : a.getStatus().name());
         return n;
     }
@@ -64,14 +68,51 @@ public class AgendamentoRepository extends JsonRepository<Agendamento> {
         Profissional profissional = buscar(profissionais, txt(n, "profissionalId"), "profissional");
         Recinto recinto = buscar(recintos, txt(n, "recintoId"), "recinto");
         Servico servico = buscar(servicos, txt(n, "servicoId"), "serviço");
+        StatusAgendamento status = status(n);
+        LocalDateTime fimRealizado = dataHora(n, "fimRealizado");
+        if (fimRealizado == null && status == StatusAgendamento.FINALIZADO)
+            fimRealizado = dataHora(n, "fim"); // compatibilidade com JSON anterior ao campo fimRealizado
         return Agendamento.restaurar(
                 txt(n, "id"), servico, recinto, profissional, pet,
-                dataHora(n, "inicio"), dataHora(n, "fim"), status(n)
+                dataHora(n, "inicio"), dataHora(n, "fim"), fimRealizado, status
         );
+    }
+
+    public synchronized Agendamento salvarValidandoConflitos(Agendamento novo) {
+        boolean conflita = listar().stream()
+                .filter(a -> a.getRecinto().getId().equals(novo.getRecinto().getId()))
+                .filter(a -> a.getStatus() == StatusAgendamento.MARCADO || a.getStatus() == StatusAgendamento.INICIADO)
+                .anyMatch(a -> a.getPeriodo().sobrepoe(novo.getPeriodo()));
+        if (conflita) throw new IllegalStateException("Já existe um agendamento ativo sobreposto para esse recinto");
+        return salvar(novo);
     }
 
     public List<Agendamento> buscarPorStatus(StatusAgendamento status) {
         return listar().stream().filter(a -> a.getStatus() == status).toList();
+    }
+
+    public List<Agendamento> buscarPorProfissional(String profissionalId) {
+        return listar().stream().filter(a -> a.getProfissional().getId().equals(profissionalId))
+                .sorted(Comparator.comparing(a -> a.getPeriodo().inicio())).toList();
+    }
+
+    public List<Agendamento> buscarPorRecinto(String recintoId) {
+        return listar().stream().filter(a -> a.getRecinto().getId().equals(recintoId))
+                .sorted(Comparator.comparing(a -> a.getPeriodo().inicio())).toList();
+    }
+
+    public List<Agendamento> buscarPorPeriodo(LocalDateTime de, LocalDateTime ate) {
+        if (de == null || ate == null || !de.isBefore(ate)) throw new IllegalArgumentException("Período de consulta inválido");
+        return listar().stream().filter(a -> a.getPeriodo().inicio().isBefore(ate) && a.getPeriodo().fim().isAfter(de))
+                .sorted(Comparator.comparing(a -> a.getPeriodo().inicio())).toList();
+    }
+
+    public String gerarRelatorio() {
+        List<Agendamento> todos = listar();
+        var porStatus = todos.stream().collect(Collectors.groupingBy(Agendamento::getStatus, Collectors.counting()));
+        BigDecimal total = todos.stream().filter(a -> a.getStatus() != StatusAgendamento.CANCELADO)
+                .map(a -> a.getServico().getValor()).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return "Relatório de agendamentos\nTotal: " + todos.size() + "\nPor status: " + porStatus + "\nValor base dos serviços: R$ " + total;
     }
 
     private static <T> T buscar(JsonRepository<T> repo, String id, String tipo) {

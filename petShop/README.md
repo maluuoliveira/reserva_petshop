@@ -1,8 +1,8 @@
 # Plataforma de Reservas para Pet Shop
 
 Projeto acadêmico em Java para gerenciar profissionais, tutores, pets, serviços,
-recintos e agendamentos. Os dados são persistidos em arquivos JSON na pasta
-`data/`.
+recintos e agendamentos. O projeto adota a variante **Serviços e atendimentos**.
+Os dados são persistidos em arquivos JSON na pasta `data/`.
 
 ## Equipe
 
@@ -32,17 +32,19 @@ java -cp target/classes org.example.Main
 ```
 
 Use o menu numerado para cadastrar profissionais, tutores, pets, serviços e
-recintos, criar e finalizar agendamentos ou consultar os cadastros. Para sair,
-selecione `0`.
+recintos; criar, iniciar, finalizar ou cancelar agendamentos; consultar e
+filtrar reservas; calcular preços; alterar status de recinto; e gerar relatório.
+Para sair, selecione `0`.
 
 ### Fluxo básico
 
 1. Cadastre um veterinário e um tutor.
 2. Cadastre um pet associado ao tutor.
 3. Cadastre um serviço e um recinto.
-4. Crie um agendamento selecionando os registros existentes.
-5. Consulte os agendamentos para ver seus campos e status; finalize um quando
-   o atendimento terminar.
+4. Crie um agendamento informando separadamente a data (`dd/MM/aaaa`) e a hora
+   (`HH:mm`) do início e do fim.
+5. Inicie o atendimento e finalize-o quando terminar, ou cancele-o conforme
+   uma das políticas apresentadas.
 
 O cadastro de profissional apresenta as opções do enum, mas atualmente apenas
 veterinários têm entidade concreta suportada pela persistência JSON.
@@ -52,12 +54,20 @@ veterinários têm entidade concreta suportada pela persistência JSON.
 - Um recinto novo recebe automaticamente o status `DISPONIVEL`.
 - Os status possíveis são `DISPONIVEL`, `OCUPADO` e `INTERDITADO`.
 - Agendamentos só podem ser confirmados em recintos disponíveis.
+- Não são permitidos períodos sobrepostos para o mesmo recinto; períodos
+  adjacentes são aceitos.
 - Ao agendar um pet com temperamento `REATIVO`, o recinto passa a `OCUPADO` e
   não aceita novos agendamentos.
 - Ao finalizar esse agendamento, o recinto volta a `DISPONIVEL`. Pets com outro
   temperamento não alteram o status do recinto.
 - A finalização registra o horário de fim e muda o status do agendamento para
   `FINALIZADO`.
+- Um agendamento segue as transições `MARCADO -> INICIADO -> FINALIZADO`, ou
+  `MARCADO -> CANCELADO`; transições inválidas são rejeitadas.
+- O cancelamento pode seguir uma política que permite cancelar antes do início
+  ou uma política que exige 24 horas de antecedência.
+- O cálculo de preço pode usar o valor fixo cadastrado ou o valor proporcional
+  à duração. Ambos usam `BigDecimal`.
 
 ## Persistência
 
@@ -74,6 +84,18 @@ entidades são cadastradas. Os principais arquivos são:
 Os agendamentos armazenam referências por ID às entidades relacionadas; por
 isso, mantenha os arquivos JSON juntos. O status legado `LIVRE` em arquivos de
 recintos é interpretado como `DISPONIVEL`.
+
+## Consultas e relatório
+
+As consultas de agendamentos podem filtrar por profissional, recinto ou período
+e são ordenadas pelo início. O relatório apresenta a quantidade de agendamentos,
+a distribuição por status e a soma dos valores base dos serviços não cancelados.
+
+## Decisões e modelo
+
+- Decisões arquiteturais: [docs/decisoes.md](docs/decisoes.md).
+- Diagrama de classes: [docs/diagrama-classes.md](docs/diagrama-classes.md).
+- Registro de uso de IA: [IA_USAGE.md](IA_USAGE.md).
 
 ## Testes
 

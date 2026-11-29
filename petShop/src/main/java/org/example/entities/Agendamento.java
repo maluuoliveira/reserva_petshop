@@ -1,6 +1,8 @@
 package org.example.entities;
 
 import org.example.enuns.*;
+import org.example.auxiliares.Periodo;
+import org.example.interfaces.PoliticaCancelamento;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -21,17 +23,18 @@ public class Agendamento {
     private Profissional profissional;
     private Recinto recinto;
     private Servico servico;
-    private LocalDateTime inicio;
-    private LocalDateTime fim;
+    private Periodo periodo;
+    private LocalDateTime fimRealizado;
     private StatusAgendamento status;
 
-    public Agendamento(Servico servico, Recinto recinto, Profissional profissional, Pet pet) {
+    public Agendamento(Servico servico, Recinto recinto, Profissional profissional, Pet pet, Periodo periodo) {
         exige(servico, "Serviço"); exige(recinto, "Recinto"); exige(profissional, "Profissional"); exige(pet, "Pet");
         validaAgendamento(servico, profissional, recinto);
         this.servico = servico;
         this.recinto = recinto;
         this.profissional = profissional;
         this.pet = pet;
+        this.periodo = exige(periodo, "Período");
     }
 
     public static Agendamento restaurar(String id, Servico servico, Recinto recinto,
@@ -39,13 +42,23 @@ public class Agendamento {
                                         LocalDateTime inicio, LocalDateTime fim,
                                         StatusAgendamento status) {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("ID do agendamento é obrigatório");
-        if (inicio != null && fim != null && fim.isBefore(inicio)) {
-            throw new IllegalArgumentException("O fim do agendamento não pode ser anterior ao início");
-        }
-        Agendamento agendamento = new Agendamento(servico, recinto, profissional, pet);
+        return restaurar(id, servico, recinto, profissional, pet, inicio, fim,
+                status == StatusAgendamento.FINALIZADO ? fim : null, status);
+    }
+
+    public static Agendamento restaurar(String id, Servico servico, Recinto recinto,
+                                        Profissional profissional, Pet pet,
+                                        LocalDateTime inicio, LocalDateTime fimPrevisto,
+                                        LocalDateTime fimRealizado, StatusAgendamento status) {
+        if (id == null || id.isBlank()) throw new IllegalArgumentException("ID do agendamento é obrigatório");
+        exige(status, "Status");
+        if ((status == StatusAgendamento.MARCADO || status == StatusAgendamento.INICIADO) && fimRealizado != null)
+            throw new IllegalArgumentException("Agendamento ativo não pode ter horário de finalização");
+        if (status == StatusAgendamento.FINALIZADO && fimRealizado == null)
+            throw new IllegalArgumentException("Agendamento finalizado exige horário de finalização");
+        Agendamento agendamento = new Agendamento(servico, recinto, profissional, pet, new Periodo(inicio, fimPrevisto));
         agendamento.id = id;
-        agendamento.inicio = inicio;
-        agendamento.fim = fim;
+        agendamento.fimRealizado = fimRealizado;
         agendamento.status = status;
         return agendamento;
     }
@@ -71,12 +84,13 @@ public class Agendamento {
     }
 
     public LocalDateTime getFim() {
-        return fim;
+        return fimRealizado;
     }
 
     public LocalDateTime getInicio() {
-        return inicio;
+        return periodo == null ? null : periodo.inicio();
     }
+    public Periodo getPeriodo() { return periodo; }
 
     public void setPet(Pet pet) {
         this.pet = exige(pet, "Pet");
@@ -94,25 +108,40 @@ public class Agendamento {
         this.servico = exige(servico, "Serviço");
     }
 
-    public void confirmarAgendamento(Agendamento agendamento) {
-        exige(agendamento, "Agendamento");
-        validaAgendamento(agendamento.getServico(), agendamento.getProfissional(), agendamento.getRecinto());
-        validaRecintoDisponivel(agendamento);
+    public void confirmarAgendamento() {
+        if (status != null) throw new IllegalStateException("Agendamento já confirmado ou encerrado");
+        validaAgendamento(servico, profissional, recinto);
+        validaRecintoDisponivel(this);
         this.status = StatusAgendamento.MARCADO;
-        this.inicio = LocalDateTime.now();
-        if (agendamento.getPet().getTemperamento() == TemperamentoPetEnum.REATIVO)
-            agendamento.getRecinto().setStatus(StatusRecinto.OCUPADO);
+        if (pet.getTemperamento() == TemperamentoPetEnum.REATIVO) recinto.setStatus(StatusRecinto.OCUPADO);
+    }
+
+    /** Compatibilidade com chamadas antigas; a instância confirmada é sempre esta. */
+    public void confirmarAgendamento(Agendamento ignorado) { confirmarAgendamento(); }
+
+    public void iniciar() {
+        if (status != StatusAgendamento.MARCADO) throw new IllegalStateException("Somente agendamento marcado pode ser iniciado");
+        status = StatusAgendamento.INICIADO;
     }
 
     public void finalizarAgendamento() {
-        if (status != StatusAgendamento.MARCADO)
-            throw new IllegalStateException("Somente agendamentos marcados podem ser finalizados");
-        this.fim = LocalDateTime.now();
+        if (status != StatusAgendamento.INICIADO)
+            throw new IllegalStateException("Somente agendamentos iniciados podem ser finalizados");
+        this.fimRealizado = LocalDateTime.now();
         this.status = StatusAgendamento.FINALIZADO;
-        if (pet.getTemperamento() == TemperamentoPetEnum.REATIVO
-                && recinto.getStatus() == StatusRecinto.OCUPADO) {
+        liberarRecintoReativo();
+    }
+
+    public void cancelar(PoliticaCancelamento politica) {
+        exige(politica, "Política de cancelamento");
+        if (!politica.permiteCancelar(this)) throw new IllegalStateException("A política não permite cancelar este agendamento");
+        status = StatusAgendamento.CANCELADO;
+        liberarRecintoReativo();
+    }
+
+    private void liberarRecintoReativo() {
+        if (pet.getTemperamento() == TemperamentoPetEnum.REATIVO && recinto.getStatus() == StatusRecinto.OCUPADO)
             recinto.setStatus(StatusRecinto.DISPONIVEL);
-        }
     }
 
     public void validaAgendamento(Servico servico, Profissional profissional, Recinto recinto) {
