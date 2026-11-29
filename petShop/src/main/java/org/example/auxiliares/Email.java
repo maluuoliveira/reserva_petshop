@@ -7,10 +7,8 @@ public record Email(String email) {
             System.out.println("Email é obrigatório");
             throw new NullPointerException("Email é obrigatório");
         }
-        if (!email.contains("@") || !email.endsWith(".com")) {
-            System.out.println("Email invalido");
+        if (email.isBlank() || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             throw new IllegalArgumentException("Email invalido");
         }
-        System.out.println("Email validado: " + email);
     }
 }

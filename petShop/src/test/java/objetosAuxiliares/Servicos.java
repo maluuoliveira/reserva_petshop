@@ -6,9 +6,9 @@ import org.example.enuns.TipoServico;
 public class Servicos {
 
     public static Servico servicoCirurgia = new Servico(
-            null,
-            null,
+            "Cirurgia",
+            "1 hora",
             TipoServico.CIRURGIA,
-            null
+            new java.math.BigDecimal("150.00")
     );
 }
