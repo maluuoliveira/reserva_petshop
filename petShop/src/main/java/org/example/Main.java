@@ -1,67 +1,157 @@
 package org.example;
 
-import java.math.BigDecimal;
-import java.nio.file.Path;
-import java.util.Scanner;
 import org.example.auxiliares.Cpf;
-import org.example.entities.Profissional;
-import org.example.entities.Veterinario;
-import org.example.enuns.Especializacao;
-import org.example.enuns.Formacao;
-import org.example.enuns.TipoProfissional;
-import org.example.repositories.ProfissionalRepository;
+import org.example.auxiliares.Email;
+import org.example.entities.*;
+import org.example.enuns.*;
+import org.example.repositories.*;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Scanner;
+
 public class Main {
-    private static final Path PASTA_DEMO = Path.of("data", "demo");
+    private static final Scanner IN = new Scanner(System.in);
+    private static final TutorRepository TUTORES = new TutorRepository();
+    private static final PetRepository PETS = new PetRepository();
+    private static final ProfissionalRepository PROFISSIONAIS = new ProfissionalRepository();
+    private static final ServicoRepository SERVICOS = new ServicoRepository();
+    private static final RecintoRepository RECINTOS = new RecintoRepository();
+    private static final AgendamentoRepository AGENDAMENTOS = new AgendamentoRepository();
 
     public static void main(String[] args) {
-        Scanner entrada = new Scanner(System.in);
-        ProfissionalRepository repositorio = new ProfissionalRepository();
-        System.out.println("=== Cadastro de veterinário ===");
-        try {
-            System.out.print("Nome: ");
-            String nome = entrada.nextLine();
-            System.out.print("CPF (11 dígitos): ");
-            Cpf cpf = new Cpf(entrada.nextLine());
-            System.out.print("Idade: ");
-            int idade = Integer.parseInt(entrada.nextLine());
-            System.out.print("Telefone: ");
-            String telefone = entrada.nextLine();
-            System.out.print("Salário: ");
-            BigDecimal salario = new BigDecimal(entrada.nextLine().replace(',', '.'));
-            System.out.print("CRMV: ");
-            String crmv = entrada.nextLine();
-            Especializacao especializacao = escolherEspecializacao(entrada);
-
-            Veterinario veterinario = new Veterinario(nome, TipoProfissional.VETERINARIO,
-                    telefone, salario, idade, cpf, Formacao.MEDICINA_VETERINARIA,
-                    crmv, especializacao);
-            repositorio.salvar(veterinario);
-            System.out.println("Veterinário cadastrado. ID: " + veterinario.getId());
-
-            System.out.println("\n=== Busca de veterinário por CPF ===");
-            System.out.print("CPF para buscar: ");
-            Profissional encontrado = repositorio.buscarPorCpf(entrada.nextLine()).orElse(null);
-            if (encontrado instanceof Veterinario v) {
-                System.out.println("Encontrado: " + v.getNome() + " | CRMV: " + v.getCrmv()
-                        + " | Especialização: " + v.getEspecializacao());
-            } else {
-                System.out.println("Veterinário não encontrado.");
+        boolean executando = true;
+        while (executando) {
+            System.out.println("\n=== PET SHOP ===");
+            System.out.println("1 - Cadastrar profissional\n2 - Cadastrar tutor\n3 - Cadastrar pet\n4 - Cadastrar serviço\n5 - Cadastrar recinto\n6 - Criar agendamento\n7 - Consultar/listar cadastros\n0 - Sair");
+            int opcao = inteiro("Selecione um serviço: ");
+            try {
+                switch (opcao) {
+                    case 1 -> cadastrarProfissional();
+                    case 2 -> cadastrarTutor();
+                    case 3 -> cadastrarPet();
+                    case 4 -> cadastrarServico();
+                    case 5 -> cadastrarRecinto();
+                    case 6 -> criarAgendamento();
+                    case 7 -> consultarCadastros();
+                    case 0 -> executando = false;
+                    default -> System.out.println("Opção inválida.");
+                }
+            } catch (RuntimeException e) {
+                System.out.println("Não foi possível concluir a operação: " + e.getMessage());
             }
-        } catch (RuntimeException e) {
-            System.out.println("Não foi possível concluir a demonstração: " + e.getMessage());
+        }
+        System.out.println("Até logo!");
+    }
+
+    private static void cadastrarProfissional() {
+        TipoProfissional tipo = escolher(TipoProfissional.values(), "Tipo de profissional");
+        if (tipo != TipoProfissional.VETERINARIO) {
+            System.out.println("Esse tipo ainda não possui entidade concreta/repositório compatível. Atualmente é possível cadastrar veterinários.");
+            return;
+        }
+        String nome = texto("Nome: ");
+        Cpf cpf = new Cpf(texto("CPF: "));
+        int idade = inteiro("Idade: ");
+        String telefone = texto("Telefone: ");
+        BigDecimal salario = decimal("Salário (mínimo R$ 1613,00): ");
+        String crmv = texto("CRMV: ");
+        Especializacao especializacao = escolher(Especializacao.values(), "Especialização");
+        Veterinario vet = new Veterinario(nome, tipo, telefone, salario, idade, cpf,
+                Formacao.MEDICINA_VETERINARIA, crmv, especializacao);
+        PROFISSIONAIS.salvar(vet);
+        System.out.println("Veterinário salvo. ID: " + vet.getId());
+    }
+
+    private static void cadastrarTutor() {
+        Tutor tutor = new Tutor(texto("Nome: "), new Cpf(texto("CPF: ")),
+                new Email(texto("E-mail (exemplo@dominio.com): ")), texto("Telefone: "), List.of());
+        TUTORES.salvar(tutor);
+        System.out.println("Tutor salvo. ID: " + tutor.getId());
+    }
+
+    private static void cadastrarPet() {
+        List<Tutor> tutores = TUTORES.listar();
+        if (tutores.isEmpty()) { System.out.println("Cadastre um tutor antes do pet."); return; }
+        Tutor tutor = selecionarRegistro(tutores, t -> t.getId() + " | " + t.getNome());
+        String nome = texto("Nome do pet: ");
+        Integer idade = inteiro("Idade: ");
+        TemperamentoPetEnum temperamento = escolher(TemperamentoPetEnum.values(), "Temperamento");
+        PortePetEnum porte = escolher(PortePetEnum.values(), "Porte");
+        Especie especie = escolher(Especie.values(), "Espécie");
+        String descricao = especie == Especie.OUTRO ? texto("Descreva a espécie: ") : null;
+        Pet pet = new Pet(nome, idade, temperamento, porte, especie, descricao, tutor);
+        PETS.salvar(pet);
+        System.out.println("Pet salvo. ID: " + pet.getId());
+    }
+
+    private static void cadastrarServico() {
+        Servico servico = new Servico(texto("Nome do serviço: "), texto("Tempo médio (ex.: 30 min): "),
+                escolher(TipoServico.values(), "Tipo de serviço"), decimal("Valor: "));
+        SERVICOS.salvar(servico);
+        System.out.println("Serviço salvo. ID: " + servico.getId());
+    }
+
+    private static void cadastrarRecinto() {
+        Recinto recinto = new Recinto(escolher(TipoRecinto.values(), "Tipo de recinto"), texto("Status (ex.: disponível): "));
+        RECINTOS.salvar(recinto);
+        System.out.println("Recinto salvo. ID: " + recinto.getId());
+    }
+
+    private static void criarAgendamento() {
+        List<Pet> pets = PETS.listar(); List<Profissional> profissionais = PROFISSIONAIS.listar();
+        List<Servico> servicos = SERVICOS.listar(); List<Recinto> recintos = RECINTOS.listar();
+        if (pets.isEmpty() || profissionais.isEmpty() || servicos.isEmpty() || recintos.isEmpty()) {
+            System.out.println("Cadastre ao menos um pet, profissional, serviço e recinto antes de agendar."); return;
+        }
+        Pet pet = selecionarRegistro(pets, p -> p.getId() + " | " + p.getNome());
+        Profissional profissional = selecionarRegistro(profissionais, p -> p.getId() + " | " + p.getNome());
+        Servico servico = selecionarRegistro(servicos, s -> s.getId() + " | " + s.getNome() + " (" + s.getTipo() + ")");
+        Recinto recinto = selecionarRegistro(recintos, r -> r.getId() + " | " + r.getTipo() + " | " + r.getStatus());
+        Agendamento agendamento = new Agendamento(servico, recinto, profissional, pet);
+        agendamento.confirmarAgendamento(agendamento);
+        AGENDAMENTOS.salvar(agendamento);
+        System.out.println("Agendamento marcado. ID: " + agendamento.getId());
+    }
+
+    private static void consultarCadastros() {
+        System.out.println("1-Tutores  2-Pets  3-Profissionais  4-Serviços  5-Recintos  6-Agendamentos");
+        switch (inteiro("O que deseja consultar? ")) {
+            case 1 -> TUTORES.listar().forEach(t -> System.out.println(t.getId() + " | " + t.getNome() + " | CPF " + (t.getCpf() == null ? "-" : t.getCpf().valor())));
+            case 2 -> PETS.listar().forEach(p -> System.out.println(p.getId() + " | " + p.getNome() + " | tutor " + (p.getTutor() == null ? "-" : p.getTutor().getNome())));
+            case 3 -> PROFISSIONAIS.listar().forEach(p -> System.out.println(p.getId() + " | " + p.getNome() + " | " + p.getTipoProfissional() + " | CPF " + (p.getCpf() == null ? "-" : p.getCpf().valor())));
+            case 4 -> SERVICOS.listar().forEach(s -> System.out.println(s.getId() + " | " + s.getNome() + " | " + s.getTipo() + " | R$ " + s.getValor()));
+            case 5 -> RECINTOS.listar().forEach(r -> System.out.println(r.getId() + " | " + r.getTipo() + " | " + r.getStatus()));
+            case 6 -> AGENDAMENTOS.listar().forEach(a -> System.out.println(a.getId() + " | " + a.getPet().getNome() + " | " + a.getServico().getNome() + " | " + a.getStatus()));
+            default -> System.out.println("Opção inválida.");
         }
     }
 
-    private static Especializacao escolherEspecializacao(Scanner entrada) {
+    private static <E extends Enum<E>> E escolher(E[] valores, String titulo) {
         while (true) {
-            System.out.println("Especialização (1 - CIRURGIAO, 2 - CLINICO_GERAL): ");
-            String opcao = entrada.nextLine();
-            if ("1".equals(opcao)) return Especializacao.CIRURGIAO;
-            if ("2".equals(opcao)) return Especializacao.CLINICO_GERAL;
+            System.out.println(titulo + ":");
+            for (int i = 0; i < valores.length; i++) System.out.println((i + 1) + " - " + valores[i]);
+            int escolha = inteiro("Selecione: ");
+            if (escolha >= 1 && escolha <= valores.length) return valores[escolha - 1];
             System.out.println("Opção inválida.");
         }
+    }
+
+    private interface Rotulo<T> { String formatar(T item); }
+    private static <T> T selecionarRegistro(List<T> itens, Rotulo<T> rotulo) {
+        for (int i = 0; i < itens.size(); i++) System.out.println((i + 1) + " - " + rotulo.formatar(itens.get(i)));
+        while (true) {
+            int escolha = inteiro("Selecione: ");
+            if (escolha >= 1 && escolha <= itens.size()) return itens.get(escolha - 1);
+            System.out.println("Opção inválida.");
+        }
+    }
+
+    private static String texto(String prompt) { System.out.print(prompt); return IN.nextLine().trim(); }
+    private static int inteiro(String prompt) {
+        while (true) { try { return Integer.parseInt(texto(prompt)); } catch (NumberFormatException e) { System.out.println("Informe um número inteiro válido."); } }
+    }
+    private static BigDecimal decimal(String prompt) {
+        while (true) { try { return new BigDecimal(texto(prompt).replace(',', '.')); } catch (NumberFormatException e) { System.out.println("Informe um valor numérico válido."); } }
     }
 }
